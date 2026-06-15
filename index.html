@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Andres Unblocked Arcade</title>
+  <style>
+    :root {
+      --bg: #05060a;
+      --bg2: #0b0d14;
+      --accent: #4f9cff;
+      --accent2: #ff4f81;
+      --text: #f5f7ff;
+      --muted: #9aa0b8;
+      --card: #101321;
+      --card-hover: #171a2b;
+      --border: #22263a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #151a2b 0, #05060a 55%);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+    header {
+      padding: 18px 28px;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(to right, rgba(79,156,255,0.12), rgba(255,79,129,0.12));
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    header .title {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    header .subtitle {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    header .badge {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.12);
+      font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(0,0,0,0.25);
+    }
+    header .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #4fdf7f;
+      box-shadow: 0 0 8px #4fdf7f;
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: minmax(260px, 360px) minmax(0, 1fr);
+      gap: 0;
+      flex: 1;
+      min-height: 0;
+    }
+
+    /* LEFT: GAME LIST */
+    .sidebar {
+      border-right: 1px solid rgba(255,255,255,0.04);
+      padding: 18px 18px 18px 24px;
+      background: linear-gradient(to bottom, rgba(255,255,255,0.02), transparent);
+      overflow-y: auto;
+    }
+    .section-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .game-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 900px) {
+      .game-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .game-card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      cursor: pointer;
+      transition: background 0.18s ease, transform 0.12s ease, border-color 0.18s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .game-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top left, rgba(79,156,255,0.18), transparent 55%);
+      opacity: 0;
+      transition: opacity 0.18s ease;
+      pointer-events: none;
+    }
+    .game-card:hover {
+      background: var(--card-hover);
+      transform: translateY(-1px);
+      border-color: rgba(79,156,255,0.45);
+    }
+    .game-card:hover::before {
+      opacity: 1;
+    }
+    .game-card.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(79,156,255,0.6);
+    }
+    .game-thumb {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: radial-gradient(circle at top, #4f9cff, #151a2b);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+    .game-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .game-title {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+    .game-meta {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .pill {
+      font-size: 10px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.12);
+      color: var(--muted);
+    }
+
+    /* RIGHT: GAME CANVAS */
+    .play-area {
+      padding: 18px 24px 24px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+    .play-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .play-title {
+      font-size: 18px;
+      font-weight: 600;
+    }
+    .play-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .play-controls {
+      font-size: 11px;
+      color: var(--muted);
+      text-align: right;
+    }
+    .play-controls span {
+      display: inline-block;
+      padding: 3px 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.12);
+      margin-left: 4px;
+    }
+
+    .canvas-wrap {
+      flex: 1;
+      min-height: 0;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: radial-gradient(circle at top, #151a2b, #05060a);
+      box-shadow: 0 18px 40px rgba(0,0,0,0.65);
+      padding: 10px;
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+    }
+    canvas {
+      background: #05060a;
+      border-radius: 12px;
+      width: 100%;
+      height: 100%;
+      max-height: 520px;
+    }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .status-left {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+    }
+    .status-right {
+      text-align: right;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="title">Andres Unblocked Arcade</div>
+    <div class="subtitle">10 HTML5 games • Chromebook‑safe • GitHub‑ready</div>
+  </div>
+  <div class="badge">
+    <span class="dot"></span>
+    <span>Local / Offline Mode</span>
+  </div>
+</header>
+
+<main>
+  <aside class="sidebar">
+    <div class="section-label">Games</div>
+    <div class="game-grid" id="gameList">
+      <!-- Cards will be wired by JS -->
+      <div class="game-card" data-game="flappy">
+        <div class="game-thumb">🕊️</div>
+        <div class="game-info">
+          <div class="game-title">Flappy Bird</div>
+          <div class="game-meta">Tap to flap, dodge pipes, chase high score.</div>
+          <div class="pill-row">
+            <div class="pill">Space / ↑ to flap</div>
+            <div class="pill">Endless</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="game-card" data-game="snake">
+        <div class="game-thumb">🐍</div>
+        <div class="game-info">
+          <div class="game-title">Snake</div>
+          <div class="game-meta">Classic grid snake. Eat, grow, don’t crash.</div>
+          <div class="pill-row">
+            <div class="pill">Arrow keys</div>
+            <div class="pill">Wrap‑around</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="game-card" data-game="pong">
+        <div class="game-thumb">🏓</div>
+        <div class="game-info">
+          <div class="game-title">Pong</div>
+          <div class="game-meta">Retro paddle vs AI. Don’t miss the ball.</div>
+          <div class="pill-row">
+            <div class="pill">Arrow keys</div>
+            <div class="pill">Single‑player</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="game-card" data-game="breakout">
+        <div class="game-thumb">🧱</div>
+        <div class="game-info">
+          <div class="game-title">Breakout</div>
+          <div class="game-meta">Smash bricks, keep the ball alive.</div>
+          <div class="pill-row">
+            <div class="pill">Arrow keys</div>
+            <div class="pill">Arcade</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="game-card" data-game="spaceinvaders">
+        <div class="game-thumb">👾</div>
+        <div class="game-info">
+          <div class="game-title">Space Invaders</div>
+          <div class="game-meta">Shoot aliens before they reach you.</div>
+          <div class="pill-row">
+            <div class="pill">← → move</div>
+            <div class="pill">Space shoot</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="game-card" data-game="platformer">
+        <div class="game-thumb">🧍</div>
+        <div class="game-info">
+          <div class="game-title">Platformer</div>
+          <div class="game-meta">Run, jump, stay on the platforms.</div>
+          <div class="pill-row">
+            <div class="pill">Arrow keys</div>
+            <div class="pill">Jump & gravity</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="game-card" data-game="carracing">
+        <div class="game-thumb">🚗</div>
+        <div class="game-info">
+          <div class="game-title">Car Racing</div>
+          <div class="game-meta">Dodge traffic, survive as long as you can.</div>
+          <div class="pill-row">
+            <div class="pill">← → steer</div>
+            <div class="pill">Endless</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="game-card" data-game="dodge">
+        <div class="game-thumb">🧊</div>
+        <div class="game-info">
+          <div class="game-title">Dodge Blocks</div>
+          <div class="game-meta">Avoid falling blocks, chase score.</div>
+          <div class="pill-row">
+            <div class="pill">← → move</div>
+            <div class="pill">Fast reflex</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="game-card" data-game="dinorunner">
+        <div class="game-thumb">🦖</div>
+        <div class="game-info">
+          <div class="game-title">Dino Runner</div>
+          <div class="game-meta">Chrome‑style dino jump over obstacles.</div>
+          <div class="pill-row">
+            <div class="pill">Space / ↑ jump</div>
+            <div class="pill">Endless</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="game-card" data-game="asteroids">
+        <div class="game-thumb">🛰️</div>
+        <div class="game-info">
+          <div class="game-title">Asteroids</div>
+          <div class="game-meta">Rotate, thrust, shoot rocks in space.</div>
+          <div class="pill-row">
+            <div class="pill">← → rotate</div>
+            <div class="pill">↑ thrust • Space shoot</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <section class="play-area">
+    <div class="play-header">
+      <div>
+        <div class="play-title" id="playTitle">Select a game</div>
+        <div class="play-sub" id="playSub">Choose from the list to start playing.</div>
+      </div>
+      <div class="play-controls" id="playControls">
+        Controls:
+        <span>—</span>
+      </div>
+    </div>
+
+    <div class="canvas-wrap">
+      <canvas id="gameCanvas" width="500" height="500"></canvas>
+    </div>
+
+    <div class="status-bar">
+      <div class="status-left">
+        <div class="status-dot"></div>
+        <div id="statusText">Idle • No game running</div>
+      </div>
+      <div class="status-right">
+        GitHub‑ready • Pure HTML/CSS/JS • No backend
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+let currentGame = null;
+let keys = {};
+let lastTime = 0;
+
+document.addEventListener("keydown", e => {
+  keys[e.key] = true;
+});
+document.addEventListener("keyup", e => {
+  keys[e.key] = false;
+});
+
+const games = {
+  flappy: {
+    title: "Flappy Bird",
+    sub: "Tap to flap, dodge pipes, chase high score.",
+    controls: "Space / ↑ to flap",
+    init() {
+      this.player = { x: 80, y: canvas.height/2, w: 26, h: 26, vy: 0 };
+      this.gravity = 0.4;
+      this.jump = -7;
+      this.pipes = [];
+      this.frame = 0;
+      this.score = 0;
+      this.over = false;
+    },
+    update() {
+      if (this.over) {
+        if (keys[" "] || keys["ArrowUp"]) this.init();
+        return;
+      }
+      this.frame++;
+      if (this.frame % 90 === 0) {
+        let gap = 140;
+        let top = Math.random() * (canvas.height - gap - 80) + 40;
+        this.pipes.push({ x: canvas.width, w: 60, top, bottom: top + gap, scored: false });
+      }
+      if (keys[" "] || keys["ArrowUp"]) {
+        this.player.vy = this.jump;
+      }
+      this.player.vy += this.gravity;
+      this.player.y += this.player.vy;
+      if (this.player.y + this.player.h > canvas.height) this.over = true;
+      if (this.player.y < 0) this.player.y = 0;
+
+      this.pipes.forEach(p => p.x -= 2.5);
+      this.pipes = this.pipes.filter(p => p.x + p.w > -10);
+
+      this.pipes.forEach(p => {
+        if (
+          this.player.x < p.x + p.w &&
+          this.player.x + this.player.w > p.x &&
+          (this.player.y < p.top || this.player.y + this.player.h > p.bottom)
+        ) {
+          this.over = true;
+        }
+        if (!p.scored && p.x + p.w < this.player.x) {
+          this.score++;
+          p.scored = true;
+        }
+      });
+    },
+    draw() {
+      ctx.fillStyle = "#101321";
+      ctx.fillRect(0,0,canvas.width,canvas.height);
+
+      ctx.fillStyle = "#1b2338";
+      ctx.fillRect(0, canvas.height-60, canvas.width, 60);
+
+      ctx.fillStyle = "#4f9cff";
+      ctx.fillRect(this.player.x, this.player.y, this.player.w, this.player.h);
+
+      ctx.fillStyle = "#4fdf7f";
+      this.pipes.forEach(p => {
+        ctx.fillRect(p.x, 0, p.w, p.top);
+        ctx.fillRect(p.x, p.bottom, p.w, canvas.height - p.bottom);
+      });
+
+      ctx.fillStyle = "#f5f7ff";
+      ctx.font = "20px system-ui";
+      ctx.fillText("Score: " + this.score, 16, 30);
+
+      if (this.over) {
+        ctx.fillStyle = "rgba(0,0,0,0.6)";
+        ctx.fillRect(0,0,canvas.width,canvas.height);
+        ctx.fillStyle = "#ff4f81";
+        ctx.font = "28px system-ui";
+        ctx.fillText("Game Over", canvas.width/2 - 80, canvas.height/2 - 10);
+        ctx.font = "14px system-ui";
+        ctx.fillStyle = "#f5f7ff";
+        ctx.fillText("Press Space or ↑ to restart", canvas.width/2 - 110, canvas.height/2 + 20);
+      }
+    }
+  },
+
+  snake: {
+    title: "Snake",
+    sub: "Classic grid snake. Eat, grow, don’t crash.",
+    controls: "Arrow keys to move",
+    init() {
+      this.grid = 20;
+      this.cells = 20;
+      this.snake = [{ x:10, y:10 }];
+      this.dx = 1;
+      this.dy = 0;
+      this.food = { x: 15, y: 15 };
+      this.dead = false;
+    },
+    update() {
+      if (this.dead) {
+        if (keys[" "]) this.init();
+        return;
+      }
+      if (keys["ArrowUp"] && this.dy === 0) { this.dx = 0; this.dy = -1; }
+      if (keys["ArrowDown"] && this.dy === 0) { this.dx = 0; this.dy = 1; }
+      if (keys["ArrowLeft"] && this.dx === 0) { this.dx = -1; this.dy = 0; }
+      if (keys["ArrowRight"] && this.dx === 0) { this.dx = 1; this.dy = 0; }
+
+      let head = { x: this.snake[0].x + this.dx, y: this.snake[0].y + this.dy };
+      if (head.x < 0) head.x = this.cells-1;
+      if (head.x >= this.cells) head.x = 0;
+      if (head.y < 0) head.y = this.cells-1;
+      if (head.y >= this.cells) head.y = 0;
+
+      if (this.snake.some(s => s.x === head.x && s.y === head.y)) {
+        this.dead = true;
+      }
+
+      this.snake.unshift(head);
+
+      if (head.x === this.food.x && head.y === this.food.y) {
+        this.food = {
+          x: Math.floor(Math.random()*this.cells),
+          y: Math.floor(Math.random()*this.cells)
+        };
+      } else {
+        this.snake.pop();
+      }
+    },
+    draw() {
+      ctx.fillStyle = "#05060a";
+      ctx.fillRect(0,0,canvas.width,canvas.height);
+
+      const size = this.grid;
+      ctx.fillStyle = "#151a2b";
+      ctx.fillRect(0,0,this.cells*size,this.cells*size);
+
+      ctx.fillStyle = "#4f9cff";
+      this.snake.forEach(s => {
+        ctx.fillRect(s.x*size+2, s.y*size+2, size-4, size-4);
+      });
+
+      ctx.fillStyle = "#ff4f81";
+      ctx.fillRect(this.food.x*size+4, this.food.y*size+4, size-8, size-8);
+
+      ctx.fillStyle = "#f5f7ff";
+      ctx.font = "14px system-ui";
+      ctx.fillText("Length: " + this.snake.length, 16, canvas.height-16);
+
+      if (this.dead) {
+        ctx.fillStyle = "rgba(0,0,0,0.6)";
+        ctx.fillRect(0,0,canvas.width,canvas.height);
+        ctx.fillStyle = "#ff4f81";
+        ctx.font = "26px system-ui";
+        ctx.fillText("You crashed", canvas.width/2 - 80, canvas.height/2 - 10);
+        ctx.font = "14px system-ui";
+        ctx.fillStyle = "#f5f7ff";
+        ctx.fillText("Press Space to restart", canvas.width/2 - 90, canvas.height/2 + 20);
+      }
+    }
+  },
+
+  pong: {
+    title: "Pong",
+    sub: "Retro paddle vs AI. Don’t miss the ball.",
+    controls: "Arrow Up/Down to move",
+    init() {
+      this.p1 = { x: 20, y: canvas.height/2 - 40, w: 10, h: 80 };
+      this.p2 = { x: canvas.width-30, y: canvas.height/2 - 40, w: 10, h: 80 };
+      this.ball = { x: canvas.width/2, y: canvas.height/2, r: 7, vx: 3, vy: 2 };
+    },
+    update() {
+      if (keys["ArrowUp"]) this.p1.y -= 4;
+      if (keys["ArrowDown"]) this.p1.y += 4;
+      if (this.p1.y < 10) this.p1.y = 10;
+      if (this.p1.y + this.p1.h > canvas.height-10) this.p1.y = canvas.height-10 - this.p1.h;
+
+      this.p2.y += (this.ball.y - (this.p2.y + this.p2.h/2)) * 0.06;
+
+      this.ball.x += this.ball.vx;
+      this.ball.y += this.ball.vy;
+
+      if (this.ball.y < 10 || this.ball.y > canvas.height-10) this.ball.vy *= -1;
+
+      if (this.ball.x < 0 || this.ball.x > canvas.width) {
+        this.ball.x = canvas.width/2;
+        this.ball.y = canvas.height/2;
+        this.ball.vx = 3 * (Math.random() > 0.5 ? 1 : -1);
+        this.ball.vy = 2 * (Math.random() > 0.5 ? 1 : -1);
+      }
+
+      if (this.ball.x - this.ball.r < this.p1.x + this.p1.w &&
+          this.ball.y > this.p1.y &&
+          this.ball.y < this.p1.y + this.p1.h) {
+        this.ball.vx = Math.abs(this.ball.vx);
+      }
+
+      if (this.ball.x + this.ball.r > this.p2.x &&
+          this.ball.y > this.p2.y &&
+          this.ball.y < this.p2.y + this.p2.h) {
+        this.ball.vx = -Math.abs(this.ball.vx);
+      }
+    },
+    draw() {
+      ctx.fillStyle = "#05060a";
+      ctx.fillRect(0,0,canvas.width,canvas.height);
+
+      ctx.strokeStyle = "#22263a";
+      ctx.setLineDash([6,6]);
+      ctx.beginPath();
+      ctx.moveTo(canvas.width/2, 10);
+      ctx.lineTo(canvas.width/2, canvas.height-10);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = "#f5f7ff";
+      ctx.fillRect(this.p1.x, this.p1.y, this.p1.w, this.p1.h);
+      ctx.fillRect(this.p2.x, this.p2.y, this.p2.w, this.p2.h);
+
+      ctx.beginPath();
+      ctx.arc(this.ball.x, this.ball.y, this.ball.r, 0, Math.PI*2);
+      ctx.fill();
+    }
+  },
+
+  breakout: {
+    title: "Breakout",
+    sub: "Smash bricks, keep the ball alive.",
+    controls: "Arrow Left/Right to move",
+    init() {
+      this.paddle = { x: canvas.width/2 - 40, y: canvas.height-40, w: 80, h: 10 };
+      this.ball = { x: canvas.width/2, y: canvas.height-60, r: 6, vx: 3, vy: -3 };
+      this.bricks = [];
+      for (let r=0;r<5;r++) {
+        for (let c=0;c<10;c++) {
+          this.bricks.push({
+            x: c*44 + 18,
+            y: r*18 + 40,
+            w: 40,
+            h: 12,
+            hit: false
+          });
+        }
+      }
+    },
+    update() {
+      if (keys["ArrowLeft"]) this.paddle.x -= 5;
+      if (keys["ArrowRight"]) this.paddle.x += 5;
+      if (this.paddle.x < 10) this.paddle.x = 10;
+      if (this.paddle.x + this.paddle.w > canvas.width-10) this.paddle.x = canvas.width-10 - this.paddle.w;
+
+      this.ball.x += this.ball.vx;
+      this.ball.y += this.ball.vy;
+
+      if (this.ball.x < 10 || this.ball.x > canvas.width-10) this.ball.vx *= -1;
+      if (this.ball.y < 20) this.ball.vy *= -1;
+
+      if (this.ball.y > canvas.height) this.init();
+
+      if (this.ball.x > this.paddle.x &&
+          this.ball.x < this.paddle.x + this.paddle.w &&
+          this.ball.y + this.ball.r > this.paddle.y &&
+          this.ball.y - this.ball.r < this.paddle.y + this.paddle.h) {
+        this.ball.vy = -Math.abs(this.ball.vy);
+      }
+
+      this.bricks.forEach(b => {
+        if (!b.hit &&
+            this.ball.x > b.x &&
+            this.ball.x < b.x + b.w &&
+            this.ball.y > b.y &&
+            this.ball.y < b.y + b.h) {
+          b.hit = true;
+          this.ball.vy *= -1;
+        }
+      });
+    },
+    draw() {
+      ctx.fillStyle = "#05060a";
+      ctx.fillRect(0,0,canvas.width,canvas.height);
+
+      ctx.fillStyle = "#f5f7ff";
+      ctx.fillRect(this.paddle.x, this.paddle.y, this.paddle.w, this.paddle.h);
+
+      ctx.beginPath();
+      ctx.arc(this.ball.x, this.ball.y, this.ball.r, 0, Math.PI*2);
+      ctx.fill();
+
+      this.bricks.forEach(b => {
+        if (!b.hit) {
+          ctx.fillStyle = "#4f9cff";
+          ctx.fillRect(b.x, b.y, b.w, b.h);
+        }
+      });
+    }
+  },
+
+  spaceinvaders: {
+    title: "Space Invaders",
+    sub: "Shoot aliens before they reach you.",
+    controls: "← → move • Space shoot",
+    init() {
+      this.player = { x: canvas.width/2 - 20, y: canvas.height-50, w: 40, h: 12 };
+      this.bullets = [];
+      this.aliens = [];
+      for (let r=0;r<3;r++) {
+        for (let c=0;c<8;c++) {
+          this.aliens.push({
+            x: c*40 + 40,
+            y: r*26 + 40,
+            w: 24,
+            h: 18,
+            dead: false
+          });
+        }
+      }
+      this.dir = 1;
+      this.cooldown = 0;
+    },
+    update() {
+      if (keys["ArrowLeft"]) this.player.x -= 4;
+      if (keys["ArrowRight"]) this.player.x += 4;
+      if (this.player.x < 20) this.player.x = 20;
+      if (this.player.x + this.player.w > canvas.width-20) this.player.x = canvas.width-20 - this.player.w;
+
+      if (keys[" "] && this.cooldown <= 0) {
+        this.bullets.push({ x: this.player.x + this.player.w/2, y: this.player.y, v: 6 });
+        this.cooldown = 12;
+      }
+      this.cooldown--;
+
+      this.bullets.forEach(b => b.y -= b.v);
+      this.bullets = this.bullets.filter(b => b.y > 0);
+
+      let edge = false;
+      this.aliens.forEach(a => {
+        if (!a.dead) {
+          a.x += this.dir;
+          if (a.x < 20 || a.x + a.w > canvas.width-20) edge = true;
+        }
+      });
+      if (edge) {
+        this.dir *= -1;
+        this.aliens.forEach(a => a.y += 10);
+      }
+
+      this.bullets.forEach(b => {
+        this.aliens.forEach(a => {
+          if (!a.dead &&
+              b.x > a.x &&
+              b.x < a.x + a.w &&
+              b.y > a.y &&
+              b.y < a.y + a.h) {
+            a.dead = true;
+            b.y = -999;
+          }
+        });
+      });
+    },
+    draw() {
+      ctx.fillStyle = "#05060a";
+      ctx.fillRect(0,0,canvas.width,canvas.height);
+
+      ctx.fillStyle = "#f5f7ff";
+      ctx.fillRect(this.player.x, this.player.y, this.player.w, this.player.h);
+
+      ctx.fillStyle = "#ff4f81";
+      this.aliens.forEach(a => {
+        if (!a.dead) ctx.fillRect(a.x, a.y, a.w, a.h);
+      });
+
+      ctx.fillStyle = "#4fdf7f";
+      this.bullets.forEach(b => {
+        ctx.fillRect(b.x-2, b.y-8, 4, 8);
+      });
+    }
+  },
+
+  platformer: {
+    title: "Platformer",
+    sub: "Run, jump, stay on the platforms.",
+    controls: "← → move • ↑ jump",
+    init() {
+      this.player = { x: 60, y: 200, w: 20, h: 24, vx: 0, vy: 0, onGround: false };
+      this.gravity = 0.5;
+      this.platforms = [
+        { x: 20, y: 260, w: 460, h: 18 },
+        { x: 120, y: 210, w: 100, h: 12 },
+        { x: 280, y: 180, w: 90, h: 12 },
+        { x: 380, y: 140, w: 80, h: 12 }
+      ];
+    },
+    update() {
+      this.player.vx = 0;
+      if (keys["ArrowLeft"]) this.player.vx = -3;
+      if (keys["ArrowRight"]) this.player.vx = 3;
+      if (keys["ArrowUp"] && this.player.onGround) this.player.vy = -9;
+
+      this.player.vy += this.gravity;
+      this.player.x += this.player.vx;
+      this.player.y += this.player.vy;
+
+      this.player.onGround = false;
+      this.platforms.forEach(pl => {
+        if (this.player.x + this.player.w > pl.x &&
+            this.player.x < pl.x + pl.w &&
+            this.player.y + this.player.h > pl.y &&
+            this.player.y + this.player.h < pl.y + pl.h + 10 &&
+            this.player.vy > 0) {
+          this.player.y = pl.y - this.player.h;
+          this.player.vy = 0;
+          this.player.onGround = true;
+        }
+      });
+
+      if (this.player.y > canvas.height) this.init();
+    },
+    draw() {
+      ctx.fillStyle = "#05060a";
+      ctx.fillRect(0,0,canvas.width,canvas.height);
+
+      ctx.fillStyle = "#151a2b";
+      ctx.fillRect(0,0,canvas.width,canvas.height);
+
+      ctx.fillStyle = "#4f9cff";
+      ctx.fillRect(this.player.x, this.player.y, this.player.w, this.player.h);
+
+      ctx.fillStyle = "#4fdf7f";
+      this.platforms.forEach(pl => {
+        ctx.fillRect(pl.x, pl.y, pl.w, pl.h);
+      });
+    }
+  },
+
+  carracing: {
+    title: "Car Racing",
+    sub: "Dodge traffic, survive as long as you can.",
+    controls: "← → steer",
+    init() {
+      this.car = { x: canvas.width/2 - 20, y: canvas.height-90, w: 40, h: 60 };
+      this.obstacles = [];
+      this.score = 0;
+      this.over = false;
+    },
+    update() {
+      if (this.over) {
+        if (keys[" "]) this.init();
+        return;
+      }
+      if (keys["ArrowLeft"]) this.car.x -= 4;
+      if (keys["ArrowRight"]) this.car.x += 4;
+      if (this.car.x < 80) this.car.x = 80;
+      if (this.car.x + this.car.w > canvas.width-80) this.car.x = canvas.width-80 - this.car.w;
+
+      if (Math.random() < 0.03) {
+        this.obstacles.push({
+          x: Math.random()*(canvas.width-160)+80,
+          y: -80,
+          w: 40,
+          h: 60,
+          vy: 3 + Math.random()*2
+        });
+      }
+      this.obstacles.forEach(o => o.y += o.vy);
+      this.obstacles = this.obstacles.filter(o => o.y < canvas.height+100);
+
+      this.obstacles.forEach(o => {
+        if (this.car.x < o.x + o.w &&
+            this.car.x + this.car.w > o.x &&
+            this.car.y < o.y + o.h &&
+            this.car.y + this.car.h > o.y) {
+          this.over = true;
+        }
+      });
+
+      this.score++;
+    },
+    draw() {
+      ctx.fillStyle = "#05060a";
+      ctx.fillRect(0,0,canvas.width,canvas.height);
+
+      ctx.fillStyle = "#22263a";
+      ctx.fillRect(80,0,canvas.width-160,canvas.height);
+
+      ctx.fillStyle = "#9aa0b8";
+      ctx.fillRect(canvas.width/2-4,0,8,canvas.height);
+
+      ctx.fillStyle = "#4f9cff";
+      ctx.fillRect(this.car.x, this.car.y, this.car.w, this.car.h);
+
+      ctx.fillStyle = "#ff4f81";
+      this.obstacles.forEach(o => {
+        ctx.fillRect(o.x, o.y, o.w, o.h);
+      });
+
+      ctx.fillStyle = "#f5f7ff";
+      ctx.font = "16px system-ui";
+      ctx.fillText("Score: " + this.score, 16, 26);
+
+      if (this.over) {
+        ctx.fillStyle = "rgba(0,0,0,0.6)";
+        ctx.fillRect(0,0,canvas.width,canvas.height);
+        ctx.fillStyle = "#ff4f81";
+        ctx.font = "26px system-ui";
+        ctx.fillText("Crashed", canvas.width/2 - 60, canvas.height/2 - 10);
+        ctx.font = "14px system-ui";
+        ctx.fillStyle = "#f5f7ff";
+        ctx.fillText("Press Space to restart", canvas.width/2 - 90, canvas.height/2 + 20);
+      }
+    }
+  },
+
+  dodge: {
+    title: "Dodge Blocks",
+    sub: "Avoid falling blocks, chase score.",
+    controls: "← → move",
+    init() {
+      this.player = { x: canvas.width/2 - 20, y: canvas.height-70, w: 40, h: 40 };
+      this.blocks = [];
+      this.score = 0;
+      this.over = false;
+    },
+    update() {
+      if (this.over) {
+        if (keys[" "]) this.init();
+        return;
+      }
+      if (keys["ArrowLeft"]) this.player.x -= 5;
+      if (keys["ArrowRight"]) this.player.x += 5;
+      if (this.player.x < 20) this.player.x = 20;
+      if (this.player.x + this.player.w > canvas.width-20) this.player.x = canvas.width-20 - this.player.w;
+
+      if (Math.random() < 0.04) {
+        this.blocks.push({
+          x: Math.random()*(canvas.width-60)+30,
+          y: -40,
+          w: 40,
+          h: 40,
+          vy: 3 + Math.random()*3
+        });
+      }
+      this.blocks.forEach(b => b.y += b.vy);
+      this.blocks = this.blocks.filter(b => b.y < canvas.height+80);
+
+      this.blocks.forEach(b => {
+        if (this.player.x < b.x + b.w &&
+            this.player.x + this.player.w > b.x &&
+            this.player.y < b.y + b.h &&
+            this.player.y + this.player.h > b.y) {
+          this.over = true;
+        }
+      });
+
+      this.score++;
+    },
+    draw() {
+      ctx.fillStyle = "#05060a";
+      ctx.fillRect(0,0,canvas.width,canvas.height);
+
+      ctx.fillStyle = "#151a2b";
+      ctx.fillRect(0,0,canvas.width,canvas.height);
+
+      ctx.fillStyle = "#4f9cff";
+      ctx.fillRect(this.player.x, this.player.y, this.player.w, this.player.h);
+
+      ctx.fillStyle = "#ff4f81";
+      this.blocks.forEach(b => {
+        ctx.fillRect(b.x, b.y, b.w, b.h);
+      });
+
+      ctx.fillStyle = "#f5f7ff";
+      ctx.font = "16px system-ui";
+      ctx.fillText("Score: " + this.score, 16, 26);
+
+      if (this.over) {
+        ctx.fillStyle = "rgba(0,0,0,0.6)";
+        ctx.fillRect(0,0,canvas.width,canvas.height);
+        ctx.fillStyle = "#ff4f81";
+        ctx.font = "26px system-ui";
+        ctx.fillText("Game Over", canvas.width/2 - 80, canvas.height/2 - 10);
+        ctx.font = "14px system-ui";
+        ctx.fillStyle = "#f5f7ff";
+        ctx.fillText("Press Space to restart", canvas.width/2 - 90, canvas.height/2 + 20);
+      }
+    }
+  },
+
+  dinorunner: {
+    title: "Dino Runner",
+    sub: "Chrome‑style dino jump over obstacles.",
+    controls: "Space / ↑ jump",
+    init() {
+      this.dino = { x: 80, y: canvas.height-60, w: 30, h: 40, vy: 0, onGround: true };
+      this.gravity = 0.7;
+      this.obstacles = [];
+      this.score = 0;
+      this.over = false;
+    },
+    update() {
+      if (this.over) {
+        if (keys[" "] || keys["ArrowUp"]) this.init();
+        return;
+      }
+      if ((keys[" "] || keys["ArrowUp"]) && this.dino.onGround) {
+        this.dino.vy = -12;
+        this.dino.onGround = false;
+      }
+      this.dino.vy += this.gravity;
+      this.dino.y += this.dino.vy;
+      if (this.dino.y > canvas.height-60) {
+        this.dino.y = canvas.height-60;
+        this.dino.vy = 0;
+        this.dino.onGround = true;
+      }
+
+      if (Math.random() < 0.03) {
+        this.obstacles.push({
+          x: canvas.width+20,
+          y: canvas.height-40,
+          w: 24,
+          h: 40,
+          vx: 6
+        });
+      }
+      this.obstacles.forEach(o => o.x -= o.vx);
+      this.obstacles = this.obstacles.filter(o => o.x + o.w > -20);
+
+      this.obstacles.forEach(o => {
+        if (this.dino.x < o.x + o.w &&
+            this.dino.x + this.dino.w > o.x &&
+            this.dino.y < o.y + o.h &&
+            this.dino.y + this.dino.h > o.y) {
+          this.over = true;
+        }
+      });
+
+      this.score++;
+    },
+    draw() {
+      ctx.fillStyle = "#05060a";
+      ctx.fillRect(0,0,canvas.width,canvas.height);
+
+      ctx.fillStyle = "#151a2b";
+      ctx.fillRect(0,canvas.height-30,canvas.width,30);
+
+      ctx.fillStyle = "#f5f7ff";
+      ctx.fillRect(this.dino.x, this.dino.y, this.dino.w, this.dino.h);
+
+      ctx.fillStyle = "#ff4f81";
+      this.obstacles.forEach(o => {
+        ctx.fillRect(o.x, o.y, o.w, o.h);
+      });
+
+      ctx.fillStyle = "#f5f7ff";
+      ctx.font = "16px system-ui";
+      ctx.fillText("Score: " + this.score, 16, 26);
+
+      if (this.over) {
+        ctx.fillStyle = "rgba(0,0,0,0.6)";
+        ctx.fillRect(0,0,canvas.width,canvas.height);
+        ctx.fillStyle = "#ff4f81";
+        ctx.font = "26px system-ui";
+        ctx.fillText("Game Over", canvas.width/2 - 80, canvas.height/2 - 10);
+        ctx.font = "14px system-ui";
+        ctx.fillStyle = "#f5f7ff";
+        ctx.fillText("Press Space / ↑ to restart", canvas.width/2 - 110, canvas.height/2 + 20);
+      }
+    }
+  },
+
+  asteroids: {
+    title: "Asteroids",
+    sub: "Rotate, thrust, shoot rocks in space.",
+    controls: "← → rotate • ↑ thrust • Space shoot",
+    init() {
+      this.ship = { x: canvas.width/2, y: canvas.height/2, angle: 0, vx: 0, vy: 0 };
+      this.bullets = [];
+      this.rocks = [];
+      for (let i=0;i<7;i++) {
+        this.rocks.push({
+          x: Math.random()*canvas.width,
+          y: Math.random()*canvas.height,
+          vx: Math.random()*2-1,
+          vy: Math.random()*2-1,
+          r: 18 + Math.random()*12
+        });
+      }
+    },
+    update() {
+      if (keys["ArrowLeft"]) this.ship.angle -= 0.08;
+      if (keys["ArrowRight"]) this.ship.angle += 0.08;
+      if (keys["ArrowUp"]) {
+        this.ship.vx += Math.cos(this.ship.angle)*0.2;
+        this.ship.vy += Math.sin(this.ship.angle)*0.2;
+      }
+      if (keys[" "]) {
+        if (!this.lastShot || performance.now() - this.lastShot > 200) {
+          this.bullets.push({
+            x: this.ship.x,
+            y: this.ship.y,
+            vx: Math.cos(this.ship.angle)*5,
+            vy: Math.sin(this.ship.angle)*5
+          });
+          this.lastShot = performance.now();
+        }
+      }
+
+      this.ship.x += this.ship.vx;
+      this.ship.y += this.ship.vy;
+      if (this.ship.x < 0) this.ship.x = canvas.width;
+      if (this.ship.x > canvas.width) this.ship.x = 0;
+      if (this.ship.y < 0) this.ship.y = canvas.height;
+      if (this.ship.y > canvas.height) this.ship.y = 0;
+
+      this.bullets.forEach(b => {
+        b.x += b.vx;
+        b.y += b.vy;
+      });
+      this.bullets = this.bullets.filter(b =>
+        b.x >= 0 && b.x <= canvas.width && b.y >= 0 && b.y <= canvas.height
+      );
+
+      this.rocks.forEach(r => {
+        r.x += r.vx;
+        r.y += r.vy;
+        if (r.x < 0) r.x = canvas.width;
+        if (r.x > canvas.width) r.x = 0;
+        if (r.y < 0) r.y = canvas.height;
+        if (r.y > canvas.height) r.y = 0;
+      });
+
+      this.bullets.forEach(b => {
+        this.rocks.forEach(r => {
+          const dx = b.x - r.x;
+          const dy = b.y - r.y;
+          if (Math.sqrt(dx*dx + dy*dy) < r.r) {
+            r.r = 0;
+            b.x = -999;
+          }
+        });
+      });
+      this.rocks = this.rocks.filter(r => r.r > 6);
+    },
+    draw() {
+      ctx.fillStyle = "#05060a";
+      ctx.fillRect(0,0,canvas.width,canvas.height);
+
+      ctx.save();
+      ctx.translate(this.ship.x, this.ship.y);
+      ctx.rotate(this.ship.angle);
+      ctx.strokeStyle = "#f5f7ff";
+      ctx.beginPath();
+      ctx.moveTo(12,0);
+      ctx.lineTo(-10,-7);
+      ctx.lineTo(-10,7);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = "#4fdf7f";
+      this.bullets.forEach(b => {
+        ctx.fillRect(b.x-2, b.y-2, 4, 4);
+      });
+
+      ctx.strokeStyle = "#9aa0b8";
+      this.rocks.forEach(r => {
+        ctx.beginPath();
+        ctx.arc(r.x, r.y, r.r, 0, Math.PI*2);
+        ctx.stroke();
+      });
+    }
+  }
+};
+
+function setGame(name) {
+  currentGame = games[name];
+  currentGame.init();
+
+  document.getElementById("playTitle").textContent = currentGame.title;
+  document.getElementById("playSub").textContent = currentGame.sub;
+  document.getElementById("playControls").innerHTML = `Controls: <span>${currentGame.controls}</span>`;
+  document.getElementById("statusText").textContent = `Running • ${currentGame.title}`;
+
+  document.querySelectorAll(".game-card").forEach(card => {
+    card.classList.toggle("active", card.dataset.game === name);
+  });
+}
+
+document.querySelectorAll(".game-card").forEach(card => {
+  card.addEventListener("click", () => {
+    setGame(card.dataset.game);
+  });
+});
+
+function loop(timestamp) {
+  const dt = timestamp - lastTime;
+  lastTime = timestamp;
+
+  if (currentGame) {
+    currentGame.update(dt);
+    currentGame.draw();
+  } else {
+    ctx.fillStyle = "#05060a";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle = "#f5f7ff";
+    ctx.font = "18px system-ui";
+    ctx.fillText("Select a game from the left to start playing.", 40, canvas.height/2);
+  }
+
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+
+</body>
+</html>
